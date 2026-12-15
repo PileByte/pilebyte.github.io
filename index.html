@@ -1,34 +1,837 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilebyte Studio</title>
-<meta name="description" content="Pilebyte Studio — Small tools, built block by block.">
-<link rel="stylesheet" href="assets/site.css">
+<title>Pilebyte 工作室</title>
+<meta name="description" content="Pilebyte 工作室：一個人的 App 工作室，作品有記帳 App「記個帳」和開發中的小島遊戲。Pilebyte Studio is a one-person app studio.">
+<meta name="theme-color" content="#E9E6E1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#221D1A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色彩、字體、間距、圓角全部取自「Pilebyte 品牌設計系統」tokens.json */
+:root{color-scheme:light dark;
+--ground:light-dark(#E9E6E1,#221D1A);--surface:light-dark(#FCFBF9,#2E2724);
+--ink:light-dark(#2E2723,#EDE8E2);--ink-muted:light-dark(#5E534C,#B3A89F);
+--primary:light-dark(#5E4636,#D9B896);
+--pop:light-dark(#E06A2C,#F07A3C);--pop-soft:light-dark(#F9DDCC,#4A2A1A);--pop-text:light-dark(#8E3C12,#F59A68);
+--pop-strong:#C2541A;--on-pop-strong:#FFFFFF;
+--concrete:light-dark(#CFCCC6,#4A433E);--concrete-soft:light-dark(#E6E3DE,#3A3330);
+--concrete-strong:light-dark(#8F8A83,#857B74);--concrete-line:light-dark(#DCD9D3,#4A433E);
+--info:light-dark(#3B5993,#AFCBFE);--info-soft:light-dark(#DCE9FF,#29354D);
+--f-display:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;--f-sans:"Noto Sans TC",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+--r-sm:4px;--r-md:14px;--r-lg:22px;--r-pill:999px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.7 var(--f-sans);overflow-x:clip}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);margin:0;color:var(--ink)}
+p{margin:0}
+img{display:block}
+
+/* 語言切換：中英兩份文字並排寫在 HTML，依 data-lang 只顯示一份 */
+:root[data-lang=zh] [lang=en]:not(html),:root[data-lang=en] [lang="zh-Hant"]:not(html){display:none!important}
+
+/* 深淺主題：字標換成深底版 */
+.dk{display:none}
+:root[data-theme=dark] .lt{display:none}:root[data-theme=dark] .dk{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lt{display:none}:root:not([data-theme=light]) .dk{display:block}}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--s4)}
+.preview{background:var(--info-soft);color:var(--info);font-size:13px;line-height:1.5;padding:var(--s2) var(--s4);text-align:center}
+
+/* 頁首 */
+header.top{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--concrete-line)}
+.bar{display:flex;align-items:center;gap:var(--s4);min-height:72px;flex-wrap:wrap;padding-block:var(--s2)}
+.brand{display:block;flex:none}
+.brand img{width:132px;height:auto}
+nav.main{display:flex;gap:var(--s1);margin-inline-start:auto;flex-wrap:wrap}
+nav.main a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border-radius:var(--r-pill);text-decoration:none;font-weight:500;font-size:15px;color:var(--ink-muted)}
+nav.main a[aria-current=page]{background:var(--ink);color:var(--surface)}
+.langbtn{min-height:44px;min-width:44px;padding:0 var(--s4);border-radius:var(--r-pill);border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--concrete-strong);color:var(--ink);font:500 13px/1 var(--f-mono);letter-spacing:1px;cursor:pointer}
+@media(max-width:640px){nav.main{order:3;width:100%;margin:0;justify-content:space-between}nav.main a{padding:0 var(--s2);font-size:14px}.langbtn{margin-inline-start:auto}}
+
+/* 共用 */
+section.view{display:none;padding-block:var(--s6) 64px}
+html:not(.js) section.view{display:block}
+section.view.on{display:block}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:var(--s5)}
+.label{font:500 12px/16px var(--f-mono);letter-spacing:2px;color:var(--ink-muted);text-transform:uppercase}
+.h-page{font-size:clamp(30px,5vw,44px);line-height:1.15;letter-spacing:-.5px;color:var(--primary);margin-top:var(--s2)}
+.lead{color:var(--ink-muted);font-size:17px;max-width:60ch;margin-top:var(--s3)}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:var(--r-pill);font-size:12px;font-weight:500;background:var(--concrete-soft);color:var(--ink-muted);white-space:nowrap}
+.tag.pop{background:var(--pop-soft);color:var(--pop-text)}
+.tag.draft{background:var(--info-soft);color:var(--info)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s5);border-radius:var(--r-pill);font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.btn.primary{background:var(--pop-strong);color:var(--on-pop-strong)}
+.btn.second{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--concrete-strong)}
+.btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.rule{border:0;border-top:1.5px dotted var(--concrete);margin:var(--s4) 0}
+.px .i{fill:var(--ink)}.px .p{fill:var(--pop)}
+
+/* 首頁 */
+.hero{padding-block:clamp(24px,8vh,88px) var(--s4);max-width:820px}
+.hero h1{font-size:clamp(36px,6vw,56px);line-height:1.08;letter-spacing:-1px;color:var(--primary);margin-top:var(--s3)}
+.hero .en-sub{font-family:var(--f-display);font-weight:500;font-size:20px;color:var(--ink-muted);margin-top:var(--s3)}
+.hero .lead{margin-top:var(--s4)}
+.hero .acts{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4);margin:64px 0 var(--s5);flex-wrap:wrap}
+.sec-head h2{font-size:28px;line-height:36px}
+.sec-head a{font-weight:500;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--s5)}
+.app{display:flex;flex-direction:column;gap:var(--s4)}
+.app .row{display:flex;gap:var(--s4);align-items:center}
+.app .ic{width:72px;height:72px;flex:none;border-radius:16px}
+.app h3{font-size:22px;line-height:28px}
+.app .meta{font-size:13px;color:var(--ink-muted);margin-top:2px}
+.app .acts{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:auto}
+.game-ic{width:72px;height:72px;flex:none;border-radius:16px;background:var(--ink);display:grid;place-items:center}
+.game-ic svg{width:40px;height:40px}
+.game-ic .i{fill:var(--surface)}
+
+.news{display:flex;flex-direction:column}
+.news li{list-style:none;display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0;border-top:1.5px dotted var(--concrete)}
+.news li:first-child{border-top:0;padding-top:0}
+.news time{font:500 13px/24px var(--f-mono);color:var(--ink-muted)}
+.news h3{font-family:var(--f-sans);font-size:17px;font-weight:700;line-height:1.5;display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.news p{color:var(--ink-muted);margin-top:var(--s1)}
+.news{margin:0;padding:0}
+@media(max-width:560px){.news li{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* APP 頁 */
+.app-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s5);align-items:center;margin-top:var(--s5)}
+.app-hero .ic{width:112px;height:112px;border-radius:25px}
+.app-hero .game-ic{width:112px;height:112px;border-radius:25px}
+.app-hero .game-ic svg{width:64px;height:64px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--s3);margin-top:var(--s5)}
+.facts .card{padding:var(--s4)}
+.facts b{display:block;font-size:17px}
+.facts span{font-size:13px;color:var(--ink-muted)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--s4);margin-top:var(--s5)}
+.feat{display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--s4);align-items:start}
+.feat svg{width:48px;height:48px}
+.feat h3{font-family:var(--f-sans);font-size:17px;font-weight:700;line-height:1.5;display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.feat p{color:var(--ink-muted);font-size:15px;margin-top:2px}
+.app-block+.app-block{margin-top:80px;padding-top:64px;border-top:1.5px dotted var(--concrete)}
+.app-block .acts{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
+.note{font-size:13px;color:var(--ink-muted);margin-top:var(--s2)}
+.game-stage{margin-top:var(--s5);border-radius:var(--r-lg);background:var(--ink);color:var(--surface);padding:var(--s6);min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s2)}
+.game-stage p{color:var(--surface);opacity:.8;max-width:52ch}
+
+/* 隱私權政策 */
+.policy{max-width:780px}
+.policy .card{margin-top:var(--s5);padding:var(--s6) clamp(var(--s4),5vw,48px)}
+.policy .doc h2{font-family:var(--f-sans);font-size:20px;line-height:28px;margin:var(--s6) 0 var(--s2);padding-bottom:var(--s2);border-bottom:1.5px dotted var(--concrete)}
+.policy .doc>h2:first-child,.policy .doc>p:first-child+h2{margin-top:var(--s5)}
+.policy .doc p,.policy .doc li{font-size:16px;line-height:1.85}
+.policy .doc p{margin:var(--s3) 0}
+.policy .doc ul{padding-inline-start:1.3em;margin:var(--s3) 0}
+.policy .doc li{margin:var(--s2) 0}
+.policy .doc a{overflow-wrap:anywhere}
+.pv-tabs{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)}
+.pv-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s4);border-radius:var(--r-pill);text-decoration:none;background:var(--surface);box-shadow:inset 0 0 0 1px var(--concrete-line);font-weight:500;font-size:15px}
+.pv-tabs a[aria-current=page]{background:var(--ink);color:var(--surface);box-shadow:none}
+.updated{font:500 12px/16px var(--f-mono);letter-spacing:1px;color:var(--ink-muted);margin-top:var(--s5)}
+.callout{background:var(--info-soft);color:var(--info);border-radius:var(--r-md);padding:var(--s3) var(--s4);font-size:14px;margin-top:var(--s4)}
+
+
+/* 關於、支援、條款 */
+.h-sub{font-family:var(--f-sans);font-size:20px;line-height:28px;margin:0 0 var(--s2)}
+.contact-card p{margin:var(--s2) 0}
+.contact-card .mail{font-size:18px;overflow-wrap:anywhere}
+.policy .sec-head{margin-top:var(--s7,48px)}
+.faq{margin-top:var(--s4);display:grid;gap:var(--s2)}
+.faq details{background:var(--surface);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--concrete-line)}
+.faq summary{min-height:44px;padding:var(--s3) var(--s4);padding-inline-end:48px;font-weight:700;font-size:16px;line-height:1.5;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:var(--s4);top:50%;width:10px;height:10px;margin-top:-5px;background:var(--pop);border-radius:1px;transform:rotate(7deg)}
+.faq details[open] summary::after{background:var(--ink);transform:rotate(0)}
+.faq details p{margin:0;padding:0 var(--s4) var(--s4);font-size:16px;line-height:1.85;color:var(--ink)}
+.faq a,.note a{overflow-wrap:anywhere}
+mark.tbd{background:var(--pop-soft);color:var(--pop-text);border-radius:var(--r-sm,4px);padding:1px 6px;font-weight:500}
+
+/* 鍵盤使用者可直接跳到內容 */
+.skip{position:absolute;left:var(--s4);top:-60px;z-index:10;background:var(--ink);color:var(--surface);padding:var(--s3) var(--s4);border-radius:var(--r-md);font-weight:700;text-decoration:none}
+.skip:focus{top:var(--s3)}
+
+/* 隱私權政策目錄 */
+.toc{margin:var(--s5) 0 var(--s2);padding:var(--s4);background:var(--concrete-soft);border-radius:var(--r-md)}
+.toc p{margin:0 0 var(--s2)!important}
+.toc ol{list-style:none;margin:0!important;padding:0!important;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2)}
+.toc li{margin:0!important}
+.toc button{min-height:44px;padding:0 var(--s3);border:0;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font:500 14px/1.3 var(--f-sans);cursor:pointer;text-align:start}
+.toc button:hover{background:var(--pop-soft);color:var(--pop-text)}
+.toc .num{font-family:var(--f-mono);font-size:12px;color:var(--ink-muted);margin-inline-end:6px}
+
+/* 頁尾 */
+footer.bottom{background:var(--surface);padding-block:var(--s6)}
+footer .cols{display:flex;gap:var(--s6);justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+footer .mark{width:28px;height:auto}
+footer .contact{font-size:15px}
+footer .contact b{display:block;font-family:var(--f-mono);font-weight:500;font-size:14px;margin-top:2px}
+footer nav{display:flex;flex-direction:column;gap:0;font-size:15px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+footer small{display:block;color:var(--ink-muted);font-size:13px;margin-top:var(--s5)}
+/* 區塊標題前的三格像素記號 */
+.pxmark{display:inline-block;width:22px;height:8px;margin-inline-end:10px;vertical-align:middle;position:relative;top:-3px}
+.pxmark rect{fill:var(--ink)}.pxmark .p{fill:var(--pop)}
+
+/* 標籤後面的橘色方塊游標（靜態） */
+.cursor{display:inline-block;width:7px;height:11px;background:var(--pop);margin-inline-start:6px;vertical-align:-1px}
+
+/* 主要按鈕的像素箭頭 */
+.btn .arr{width:14px;height:10px;margin-inline-start:8px;flex:none}
+.btn .arr rect{fill:currentColor}
+
+/* ===== 跟著捲動走的動畫 =====
+   區塊浮現、圖示長出都跟著捲動位置，往上捲就倒回去，不會自己播放。
+   使用者要求減少動態時，全部直接顯示完成的樣子。 */
+svg.px.anim rect{transform-box:fill-box;transform-origin:center}
+
+
+/* 滑過時的細微互動（滑鼠滑過才有） */
+@media (prefers-reduced-motion:no-preference){
+  .btn,.card,nav.main a,.pv-tabs a,.langbtn{transition:transform .18s cubic-bezier(.3,1.4,.5,1),background-color .2s,color .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px) scale(.98)}
+  .btn:hover .arr{animation:nudge .5s steps(2) infinite alternate}
+  .btn[aria-disabled=true]:hover{transform:none}
+  .app.card:hover,.feat.card:hover,.facts .card:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1.5px var(--concrete)}
+  .card:hover svg.px .p{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+  .langbtn:active{transform:scale(.94)}
+  footer .mark{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}footer .mark:hover{transform:translateY(-3px) rotate(-3deg)}
+}
+@keyframes nudge{to{transform:translateX(3px)}}
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-5px) rotate(14deg)}}
+</style>
 </head>
 <body>
-<header class="page-header">
-<h1>Pilebyte Studio</h1>
-<p class="tagline">一塊一塊，親手蓋起來的小工具。</p>
-<p class="tagline">Small tools, built block by block.</p>
+<a class="skip" href="#main" id="skip"><span lang="zh-Hant">跳到主要內容</span><span lang="en">Skip to content</span></a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="Pilebyte Studio">
+      <!-- LOGO：換標誌時只要替換 assets/logo/ 裡同名的 SVG 檔 -->
+      <img class="lt" src="assets/logo/pilebyte-wordmark.svg" alt="Pilebyte Studio" width="132" height="53">
+      <img class="dk" src="assets/logo/pilebyte-wordmark-reverse.svg" alt="Pilebyte Studio" width="132" height="53">
+    </a>
+    <nav class="main" aria-label="主選單">
+      <a href="#home" data-v="home"><span lang="zh-Hant">首頁</span><span lang="en">Home</span></a>
+      <a href="#apps" data-v="apps"><span lang="zh-Hant">App</span><span lang="en">Apps</span></a>
+      <a href="#news" data-v="news"><span lang="zh-Hant">最新消息</span><span lang="en">News</span></a>
+      <a href="#about" data-v="about"><span lang="zh-Hant">關於</span><span lang="en">About</span></a>
+      <a href="#support" data-v="support"><span lang="zh-Hant">支援</span><span lang="en">Support</span></a>
+      <a href="#privacy-budget" data-v="privacy"><span lang="zh-Hant">隱私權</span><span lang="en">Privacy</span></a>
+    </nav>
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language"><span lang="zh-Hant">EN</span><span lang="en">中文</span></button>
+  </div>
 </header>
-<main>
-<section class="card app-card">
-<img src="assets/icon.png" width="72" height="72" alt="記個帳 App 圖示">
-<div>
-<h2>記個帳</h2>
-<p>簡單好用的個人記帳 App（Android）</p>
-<p class="app-links">
-<a href="budget/privacy/">隱私權政策</a>
-<a href="budget/privacy/en/">Privacy Policy</a>
-<a href="budget/privacy/ja/">プライバシーポリシー</a>
-</p>
-</div>
+
+<main id="main" tabindex="-1">
+<!-- ===== 首頁 ===== -->
+<section class="view" id="v-home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="label">Pilebyte Studio<span class="cursor" aria-hidden="true"></span></p>
+        <h1><span lang="zh-Hant">一塊一塊，<br>親手蓋起來的小工具。</span><span lang="en">Small tools,<br>built block by block.</span></h1>
+        <p class="lead">
+          <span lang="zh-Hant">Pilebyte 工作室是一個人的 App 工作室：把自己每天在用的 App，做成心裡理想的樣子，也分享給喜好相近的人。現在有一款記帳 App，還有一款小島遊戲在蓋。</span>
+          <span lang="en">Pilebyte Studio is a one-person app studio. It takes the apps I use every day, builds them the way I wish they were, and shares them with people who like the same things. There is a budgeting app out now and an island game under construction.</span>
+        </p>
+        <div class="acts">
+          <a class="btn primary" href="#apps"><span lang="zh-Hant">看看 App</span><span lang="en">See the apps</span></a>
+          <a class="btn second" href="#about"><span lang="zh-Hant">關於工作室</span><span lang="en">About the studio</span></a>
+        </div>
+      </div>
+      </div>
+
+    <div class="sec-head">
+      <h2><span lang="zh-Hant">App</span><span lang="en">Apps</span></h2>
+      <a href="#apps"><span lang="zh-Hant">看全部介紹</span><span lang="en">Full details</span></a>
+    </div>
+    <div class="apps">
+      <article class="card app">
+        <div class="row">
+          <img class="ic" src="assets/logo/jigezhang-app-icon.svg" alt="" width="72" height="72">
+          <div>
+            <h3><span lang="zh-Hant">記個帳</span><span lang="en">記個帳 (Jigezhang)</span></h3>
+            <p class="meta">Android · Google Play</p>
+          </div>
+        </div>
+        <p><span lang="zh-Hant">記帳、帳戶、股票和加密貨幣放在同一個地方。資料只存在你的手機。</span><span lang="en">Track spending, accounts, stocks and crypto in one place. Your data stays on your phone.</span></p>
+        <div class="acts">
+          <a class="btn second" href="#apps"><span lang="zh-Hant">介紹</span><span lang="en">Details</span></a>
+          <a class="btn second" href="https://play.google.com/store/apps/details?id=com.pilebyte.budget" target="_blank" rel="noopener"><span lang="zh-Hant">Google Play 下載</span><span lang="en">Google Play</span></a>
+          <a class="btn second" href="#privacy-budget"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a>
+        </div>
+      </article>
+      <article class="card app">
+        <div class="row">
+          <div class="game-ic"><svg class="px anim" viewBox="0 0 48 48" data-icon="island"></svg></div>
+          <div>
+            <h3><span lang="zh-Hant">旅人遊戲</span><span lang="en">Wanderer</span> <span class="tag pop"><span lang="zh-Hant">開發中</span><span lang="en">In development</span></span></h3>
+            <p class="meta"><span lang="zh-Hant">暫定名稱</span><span lang="en">Working title</span></p>
+          </div>
+        </div>
+        <p><span lang="zh-Hant">一座方塊小島，一位旅人和島上的村民。還在蓋，做好會先在這裡說。</span><span lang="en">A small voxel island, a traveler and the villagers who live there. Still being built; news will show up here first.</span></p>
+        <div class="acts">
+          <a class="btn second" href="#apps-wanderer"><span lang="zh-Hant">介紹</span><span lang="en">Details</span></a>
+        </div>
+      </article>
+    </div>
+
+    <div class="sec-head">
+      <h2><span lang="zh-Hant">最新消息</span><span lang="en">News</span></h2>
+      <a href="#news"><span lang="zh-Hant">看全部</span><span lang="en">All news</span></a>
+    </div>
+    <div class="card"><ul class="news" data-news="3"></ul></div>
+  </div>
+</section>
+
+<!-- ===== App 介紹 ===== -->
+<section class="view" id="v-apps">
+  <div class="wrap">
+    <p class="label">Apps</p>
+    <h1 class="h-page"><span lang="zh-Hant">App 介紹</span><span lang="en">Our apps</span></h1>
+
+    <div class="app-block" id="app-budget">
+      <div class="app-hero">
+        <img class="ic" src="assets/logo/jigezhang-app-icon.svg" alt="記個帳 App 圖示" width="112" height="112">
+        <div>
+          <h2 style="font-size:32px;line-height:40px"><span lang="zh-Hant">記個帳</span><span lang="en">記個帳 (Jigezhang)</span></h2>
+          <p class="lead" style="margin-top:var(--s2)"><span lang="zh-Hant">記下每一筆，最後的總計就是重點。記帳、帳戶、股票和加密貨幣放在同一個地方，資料只存在你的手機。</span><span lang="en">Write down every entry; the total is what matters. Spending, accounts, stocks and crypto live in one place, and your data stays on your phone.</span></p>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="card"><b>Android</b><span lang="zh-Hant">在 Google Play 下載</span><span lang="en">On Google Play</span></div>
+        <div class="card"><b><span lang="zh-Hant">不用註冊</span><span lang="en">No sign-up</span></b><span lang="zh-Hant">沒有帳號系統，打開就能記</span><span lang="en">No account needed to start</span></div>
+        <div class="card"><b><span lang="zh-Hant">免費下載</span><span lang="en">Free download</span></b><span lang="zh-Hant">有廣告，另有付費會員</span><span lang="en">Ad-supported, with an optional membership</span></div>
+      </div>
+      <div class="feats" id="feats-budget"></div>
+      <div class="acts">
+        <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.pilebyte.budget" target="_blank" rel="noopener" id="play-link"><span lang="zh-Hant">在 Google Play 下載</span><span lang="en">Get it on Google Play</span></a>
+        <a class="btn second" href="#privacy-budget"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a>
+      </div>
+    </div>
+
+    <div class="app-block" id="apps-wanderer">
+      <div class="app-hero">
+        <div class="game-ic"><svg class="px anim" viewBox="0 0 48 48" data-icon="island"></svg></div>
+        <div>
+          <h2 style="font-size:32px;line-height:40px"><span lang="zh-Hant">旅人遊戲</span><span lang="en">Wanderer</span></h2>
+          <p style="margin-top:var(--s2);display:flex;gap:var(--s2);flex-wrap:wrap"><span class="tag pop"><span lang="zh-Hant">開發中</span><span lang="en">In development</span></span><span class="tag"><span lang="zh-Hant">暫定名稱</span><span lang="en">Working title</span></span></p>
+        </div>
+      </div>
+      <p class="lead"><span lang="zh-Hant">一座方塊拼成的小島，住著一位旅人和幾位村民。你帶著旅人出門旅行，再回到島上，看小島一點一點熱鬧起來。</span><span lang="en">A small island made of blocks, home to a traveler and a few villagers. You send the traveler out on trips and back home again, and watch the island slowly come to life.</span></p>
+      <div class="game-stage">
+        <p class="label" style="color:inherit;opacity:.7">Coming later</p>
+        <p><span lang="zh-Hant">遊戲畫面整理好後放在這裡。遊戲照自己的美術風格設計，不套用工作室的介面配色。</span><span lang="en">Screenshots will go here once they're ready. The game has its own art style, separate from the studio's interface colors.</span></p>
+      </div>
+      <div class="acts">
+        <a class="btn second" href="#privacy-wanderer"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 最新消息 ===== -->
+<section class="view" id="v-news">
+  <div class="wrap" style="max-width:860px">
+    <p class="label">News</p>
+    <h1 class="h-page"><span lang="zh-Hant">最新消息</span><span lang="en">News</span></h1>
+    <p class="lead"><span lang="zh-Hant">新版本、新功能，還有工作室在蓋什麼。</span><span lang="en">New versions, new features, and what the studio is building.</span></p>
+    <div class="card" style="margin-top:var(--s5)"><ul class="news" data-news="all"></ul></div>
+  </div>
+</section>
+
+<!-- ===== 隱私權政策：記個帳 ===== -->
+<section class="view" id="v-privacy-budget">
+  <div class="wrap policy">
+    <p class="label">Privacy</p>
+    <h1 class="h-page"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy Policy</span></h1>
+    <nav class="pv-tabs" aria-label="App">
+      <a href="#privacy-budget" aria-current="page"><span lang="zh-Hant">記個帳</span><span lang="en">記個帳 (Jigezhang)</span></a>
+      <a href="#privacy-wanderer"><span lang="zh-Hant">旅人遊戲</span><span lang="en">Wanderer</span></a>
+    </nav>
+    <p class="callout"><span lang="zh-Hant">這份政策也有獨立頁面：<a href="budget/privacy/">中文</a>、<a href="budget/privacy/en/">English</a>、<a href="budget/privacy/ja/">日本語</a></span><span lang="en">This policy also has standalone pages: <a href="budget/privacy/">中文</a>, <a href="budget/privacy/en/">English</a>, <a href="budget/privacy/ja/">日本語</a></span></p>
+    <div class="card">
+      <div class="doc" lang="zh-Hant">
+
+<p>本政策說明「記個帳」這個App如何處理你的資料，開發者是 Pilebyte Studio。</p>
+<h2>資料存在哪裡</h2>
+<p>你記的每一筆帳、銀行帳戶、股票、加密貨幣、貸款等資料，全部只存在你的手機本機（裝置上的App儲存空間），不會上傳到開發者的任何伺服器。開發者沒有管道、也不會取得你的任何記帳或財務資料。</p>
+<p>不過，Android系統可能依你手機的備份設定，把這個App的資料備份到「你自己的Google帳戶」，這是由Android系統與你的Google帳戶處理，開發者無法取得這份備份。系統備份的時機由手機自行決定（通常在充電、連上Wi-Fi且閒置時），不是即時備份；更換手機或重新安裝App時可能會自動還原，但不保證一定成功，建議仍定期使用「匯出備份檔」功能備份。你可以在手機的系統設定中關閉Google備份。</p>
+<p>如果你是iPhone使用者，且開啟了整機的iCloud備份，系統也可能依iOS的設定一併備份這個App的資料，這是由手機系統與你的Apple帳戶處理，開發者同樣無法取得。</p>
+<h2>對外連線</h2>
+<p>這個App會連到以下公開服務查詢即時報價與匯率：</p>
+<ul>
+<li>CoinGecko：查詢加密貨幣價格。App會送出你持有或加入觀察清單的幣種代號（例如bitcoin），並指定以新台幣計價；App開著時大約每30秒更新一次；新增幣種或查看單一幣種的走勢圖時，也會送出該幣種代號。請求不含你的持有數量、金額或任何記帳資料，但和一般網路連線一樣，CoinGecko看得到你的IP位址，也可能從送出的幣種代號得知你關注哪些幣種。CoinGecko依其隱私權政策處理這些資料，詳見 <a href="https://www.coingecko.com/en/privacy">https://www.coingecko.com/en/privacy</a> 。</li>
+<li>臺灣證券交易所開放資料（openapi.twse.com.tw）與證券櫃檯買賣中心開放資料（www.tpex.org.tw）：下載整份上市、上櫃股票（含ETF）的收盤行情，一天最多下載一次；請求內容只有固定的網址，不會送出你持有或追蹤的股票代號，也不含任何記帳或金額資料。</li>
+<li>匯率資料（用於「工具 › 匯率換算」與「分帳」的外幣換算）：從 cdn.jsdelivr.net、currency-api.pages.dev（兩者為同一份開源匯率資料的鏡像），失敗時改用 open.er-api.com，下載整份公開匯率表；請求內容只有固定的網址，不含你的任何記帳、金額或分帳資料。只有打開「工具」分頁的匯率換算／分帳畫面時才會連線。</li>
+</ul>
+<p>這些連線都是查詢公開的市場價格與匯率，不會送出你的記帳、金額或帳戶資料；和一般網路連線一樣，這些服務看得到你的IP位址。</p>
+<h2>帳號與雲端同步</h2>
+<p>這個App不需要註冊，也沒有開發者的帳號系統或伺服器。只有在你主動按下「登入 Google，開啟雲端備份」時，才會請你登入自己的Google帳戶（見下一節）。</p>
+<p>登入Google時，App會從Google取得你的Google帳戶email，只用來在設定頁與還原畫面顯示「目前登入的帳號」。這個email由Google登入功能存在你的手機上，不會傳給開發者或任何其他伺服器；登出後就不再顯示。</p>
+<h2>雲端備份（Google雲端硬碟）</h2>
+<p>這是免費的選用功能，目前只有Android版提供，而且要你自己在設定頁按下「登入 Google，開啟雲端備份」才會啟用；不登入就完全不會連線。啟用後，備份檔（內容就是你記的帳與設定）會上傳到「你自己的Google雲端硬碟」裡這個App專用的隱藏資料夾，只有這個App能存取，你在雲端硬碟網頁上看不到，其他App也碰不到。</p>
+<p>App只要求這一項權限（drive.appdata，存取自己的專用資料夾），不會讀取、修改或刪除你雲端硬碟裡的其他任何檔案。這些資料不會傳送到開發者的伺服器，開發者也無法看到你的備份。雲端上最多保留最新5份。登入後，每週自動備份成功時會順便上傳一份，你按「立即備份」時也會手動上傳；「還原前」備份不會上傳。</p>
+<p>要刪除雲端備份，可以在設定頁按「刪除所有雲端備份」，或到Google雲端硬碟的「設定 › 管理應用程式」找到本App，選擇刪除隱藏的應用程式資料。在App裡「登出」只會清除手機上的登入狀態，不會刪除雲端上的備份。</p>
+<h2>分析與追蹤</h2>
+<p>這個App沒有安裝任何數據分析、使用行為追蹤或當機回報的套件，開發者不會收集或回傳你的使用狀況。廣告由 Google AdMob 提供，會使用手機的廣告識別碼，詳見下方「廣告」一節。</p>
+<h2>廣告</h2>
+<p>目前只有Android版會顯示廣告。本 App 透過 Google AdMob 顯示廣告，包括使用 App 時（例如切換分頁）可能出現的全螢幕廣告，以及部分頁面的橫幅廣告。全螢幕廣告只會在符合條件時（例如距離上次顯示廣告已超過一段時間）出現。從桌面小工具快速記帳、點通知進入，或在解鎖畫面時，不會顯示廣告。</p>
+<p>為了投放與衡量廣告，Google AdMob可能會使用你手機的廣告識別碼（Advertising ID）、裝置資訊與大致的網路位置等資料。這是由Google依其隱私權政策處理，詳見 <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a> 。你可以隨時到手機的「設定 › Google › 廣告」重設或刪除廣告識別碼，或選擇停用個人化廣告。</p>
+<p>你記的帳、帳戶、資產等記帳資料不會提供給廣告商或Google AdMob，廣告也讀不到這些資料。</p>
+<h2>會員訂閱</h2>
+<p>這個App提供付費會員訂閱（目前只有Android版）。付款、續訂與退款都由 Google Play 處理，開發者不會取得你的信用卡或付款資料。訂閱狀態透過第三方服務 RevenueCat 確認：RevenueCat 會收到一組由App隨機產生、無法辨識你身分的使用者代號，以及你在 Google Play 的購買紀錄（方案、購買與到期時間），用來判斷你是否為會員；不會收到你的任何記帳或財務資料。另外，和一般網路連線一樣，RevenueCat 的套件可能會收到裝置型號、作業系統版本、App 版本與 IP 位址等技術資訊。RevenueCat 依其隱私權政策處理這些資料，詳見 <a href="https://www.revenuecat.com/privacy">https://www.revenuecat.com/privacy</a> 。</p>
+<h2>生物辨識</h2>
+<p>如果你開啟「生物辨識鎖定」，指紋或臉部辨識完全由手機作業系統處理，這個App只會收到「驗證成功」或「驗證失敗」的結果，不會接觸、取得或儲存你的任何指紋或臉部資料。</p>
+<h2>通知</h2>
+<p>如果你在設定裡開啟「預算提醒」「扣款提醒」或「每日記帳提醒」，App 會在你第一次開啟時向系統要求通知權限，你可以拒絕，拒絕後不影響其他功能。這些都是「本機通知」：提醒的時間與內容由 App 在你的手機上自行計算並交給系統排程，不經過任何伺服器，也不會把你的資料送出手機。通知內容可能包含分類名稱、項目名稱與金額（開啟「隱藏金額」時不含金額），並可能顯示在鎖定畫面上。你可以隨時在 App 設定關閉各項提醒，或到手機的系統設定關閉本 App 的通知。</p>
+<h2>讀取付款通知（通知自動記帳）</h2>
+<p>這是會員的選用功能，只有Android版提供，預設關閉。你在設定頁打開「通知自動記帳」、看過說明並按「同意並前往設定」，再到手機系統設定允許本App的「通知存取權」後才會啟動；不打開就完全不會讀取任何通知。</p>
+<p>啟動後，App會在你的手機上讀取「付款類App」的通知（依App的套件名稱判斷是不是付款、銀行類App，例如LINE Pay、街口支付、銀行App、Google錢包、Samsung Wallet、發票載具），從標題與內文找出金額、店家與付款方式。LINE只讀寄件者名稱是LINE Pay、LINE錢包、LINE Bank，或以銀行、信託、郵局等結尾的官方帳號寄來的通知，不讀朋友或群組的聊天；其他App的通知，以及看不出是付款的通知，會直接略過、不存。</p>
+<p>看得出是付款的通知，原文會暫存在手機上這個App的內部儲存空間（不會被Android系統備份），整理成「待確認」項目（金額、店家、來源App、時間）讓你確認；你確認或忽略後，原文就刪除；沒處理的項目會留著，直到你確認、忽略或關掉這個功能。為了避免同一則通知被重複列出，App另外會記住已處理通知的來源App與時間（不含通知內容）。你記好一筆時，App會記住「這家店 → 你選的分類」，下次自動帶入。待確認項目與店家分類只存在你的手機，不會放進App的「匯出備份檔」或雲端備份，但可能跟App的其他資料一樣，被Android系統備份到你自己的Google帳戶（見「資料存在哪裡」）。</p>
+<p>這些通知內容只在你的手機上處理，不會傳給開發者、廣告商或任何伺服器。你可以隨時在設定頁關掉這個功能（會一併清空待確認項目與暫存的通知原文），或到手機系統設定取消本App的「通知存取權」。會員到期後，App會停止讀取新的通知（在下一次收到付款通知或打開App時生效）。</p>
+<h2>資料匯出</h2>
+<p>你可以在設定頁按「匯出備份檔」手動匯出備份檔案；匯出後要傳到哪裡（例如雲端硬碟、傳給自己的信箱、傳給別人），完全由你自己在系統的分享選單裡決定，開發者不會收到這份檔案。會員也可以用「匯出 CSV」把記帳紀錄匯出成 CSV 檔，一樣由你在系統的分享選單決定要傳到哪裡，開發者不會收到這份檔案。</p>
+<h2>自動備份</h2>
+<p>這個App會在你開啟時，每隔7天自動把你的資料備份一份，另外在你按「還原」要還原備份前也會先備份一份目前的資料。你按「立即備份」時，也會在手機裡另存一份手動備份（最多保留2份）。這些自動備份檔只存在你手機裡這個App的內部儲存空間，不會傳給開發者或任何伺服器，也沒有加密，內容就是你記的帳（可能包含金額、帳戶名稱等）。其他App通常讀不到，但若手機被取得最高權限（例如root）或整機被備份，檔案內容就可能被看到。你在「還原」畫面按「匯出分享」匯出的自動備份檔，或手動匯出的檔案，保管與傳送都由你自己決定，請自行留意保管安全。「重置APP」時是否一併刪除這些自動備份，由你在確認視窗自行勾選決定。</p>
+<h2 id="data-deletion">資料刪除</h2>
+<p>刪除這個App，或在設定頁執行「重置APP」，會清除手機上存的所有資料（自動備份檔會在刪除App時一併清除；執行「重置APP」時，確認視窗有「同時刪除自動備份」的勾選，預設不勾——不勾就保留自動備份，以便你找回資料，勾選則會連同每週備份與還原前備份一起刪除）。至於已經存在你的Google帳戶或iCloud中的系統備份，則依各自系統的規則保留，你可以在手機或帳戶設定中自行管理、刪除。</p>
+<p>廣告與會員訂閱的相關資料不在你的手機上，刪除App或「重置APP」不會刪掉它們，要刪除請照以下方式：</p>
+<ul>
+<li>Google AdMob：到手機的「設定 › Google › 廣告」刪除廣告識別碼（刪除後廣告就無法再用舊的識別碼認出這支手機），也可以到你的Google帳戶「資料與隱私權」頁面管理或要求刪除Google保存的資料。Google依其隱私權政策處理，詳見 <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a> 。</li>
+<li>RevenueCat：寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>，附上Google Play收據上的訂單編號（GPA.開頭），開發者會在RevenueCat刪除對應的使用者代號與購買紀錄。刪除後若訂閱仍在有效期間，可在App按「恢復購買」重新確認會員。Google Play本身保存的購買紀錄由Google依其政策保留，相關問題請洽Google Play。</li>
+</ul>
+<h2>兒童</h2>
+<p>這個App不是為13歲以下兒童設計，也不會蓄意收集兒童的資料。</p>
+<h2>政策變更</h2>
+<p>如果這份政策有更新，會隨App更新一併發布新版本，並同步更新網頁版（<a href="https://pilebyte.github.io/budget/privacy/">https://pilebyte.github.io/budget/privacy/</a>），最後更新日期標示在這份文件最下方。</p>
+<h2>聯絡方式</h2>
+<p>有任何問題，歡迎寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>。</p>
+
+      </div>
+      <div class="doc" lang="en">
+
+<p>This policy explains how the &quot;記個帳&quot; app handles your data. The developer is Pilebyte Studio.</p>
+<h2>Where your data is stored</h2>
+<p>Every transaction, bank account, stock, crypto holding, and loan you record is stored only on your own device (the app's local storage). None of it is uploaded to the developer's servers. The developer has no access to, and never receives, any of your transaction or financial data.</p>
+<p>That said, depending on your phone's backup settings, Android may back up this app's data to your own Google account. This is handled entirely by the Android system and your Google account, and the developer cannot access that backup. The timing of system backups is decided by your phone (typically while charging, connected to Wi-Fi, and idle) — it is not instant. When you get a new phone or reinstall the app, this backup may be restored automatically, though this is not guaranteed, so it's still a good idea to regularly back up using the &quot;Export backup file&quot; feature. You can turn off Google backup in your phone's system settings.</p>
+<p>If you use an iPhone and have iCloud backup enabled for your whole device, iOS may likewise include this app's data in that backup, depending on your iOS settings. This is handled by your phone's operating system and your Apple account, and the developer cannot access it either.</p>
+<h2>Outbound network connections</h2>
+<p>The app connects to the following public services to fetch live prices and exchange rates:</p>
+<ul>
+<li>CoinGecko: for cryptocurrency prices. The app sends the IDs of the coins you hold or have added to your watchlist (e.g. &quot;bitcoin&quot;), with the currency fixed to New Taiwan Dollars (TWD), and refreshes about every 30 seconds while the app is open; adding a coin or viewing the chart of a single coin also sends that coin ID. Requests never include your holdings, amounts or any transaction data, but as with any network connection CoinGecko can see your IP address, and may be able to tell from the coin IDs which coins you are interested in. CoinGecko handles this data under its own privacy policy: <a href="https://www.coingecko.com/en/privacy">https://www.coingecko.com/en/privacy</a> .</li>
+<li>Open data from the Taiwan Stock Exchange (openapi.twse.com.tw) and the Taipei Exchange (www.tpex.org.tw): the whole table of listed and OTC stock (incl. ETF) closing prices is downloaded at most once a day. The request is a fixed URL only; the stock codes you hold or follow are not sent, and no transaction or amount data is included.</li>
+<li>Exchange rates (for &quot;Tools › Currency&quot; and the currency conversion in &quot;Split&quot;): downloaded from cdn.jsdelivr.net and currency-api.pages.dev (two mirrors of the same open-source rate table), falling back to open.er-api.com. The whole public rate table is downloaded; the request contains only a fixed URL and none of your transactions, amounts or split data. The app only connects when you open the Currency or Split view in the Tools tab.</li>
+</ul>
+<p>These connections are only for looking up public market prices and exchange rates and never send your transactions, amounts or account data; as with any network connection, these services can see your IP address.</p>
+<h2>Accounts and cloud sync</h2>
+<p>This app does not require sign-up, and the developer runs no account system or server for it. You are only asked to sign in to your own Google account if you tap &quot;Sign in to Google to turn on cloud backup&quot; (see the next section).</p>
+<p>When you sign in to Google, the app receives your Google account email from Google and uses it only to show &quot;the account you are signed in with&quot; in Settings and on the restore screen. The email is stored on your phone by Google Sign-In and is never sent to the developer or any other server; it is no longer shown after you sign out.</p>
+<h2>Cloud backup (Google Drive)</h2>
+<p>This is a free, optional feature, currently available on Android only, and it is only turned on when you tap &quot;Sign in to Google to turn on cloud backup&quot; in Settings; if you do not sign in, the app never connects. Once enabled, your backup files (which contain the records and settings you entered) are uploaded to a hidden, app-only folder in your own Google Drive. Only this app can access that folder — you cannot see it on the Drive website, and other apps cannot touch it.</p>
+<p>The app asks for just this one permission (drive.appdata, access to its own private folder) and never reads, changes or deletes any other file in your Drive. None of this data is sent to the developer's server, and the developer cannot see your backups. The cloud keeps at most the latest 5 backups. While you are signed in, a copy is uploaded each time the weekly automatic backup succeeds, and a copy is also uploaded whenever you tap &quot;Back up now&quot;; &quot;pre-restore&quot; backups are never uploaded.</p>
+<p>To delete your cloud backups, tap &quot;Delete all cloud backups&quot; in Settings, or open Google Drive &quot;Settings › Manage apps&quot;, find this app and choose to delete its hidden app data. &quot;Sign out&quot; in the app only clears the sign-in on your phone and does not delete the backups in the cloud.</p>
+<h2>Analytics and tracking</h2>
+<p>This app has no analytics, usage-tracking or crash-reporting packages installed, and the developer does not collect or receive any usage data. Ads are provided by Google AdMob, which uses your phone's advertising ID; see the &quot;Advertising&quot; section below.</p>
+<h2>Advertising</h2>
+<p>Only the Android version shows ads. This app shows ads through Google AdMob, including full-screen ads that may appear while you use the App (for example, when switching tabs) and banner ads on some screens. Full-screen ads can appear only when certain conditions are met (for example, enough time has passed since the last ad). No ad is shown when you enter through the home-screen quick-entry widget, by tapping a notification, or while the lock screen is displayed.</p>
+<p>To serve and measure ads, Google AdMob may use your phone's advertising ID, device information and approximate network location. This is handled by Google under its own privacy policy: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a> . You can reset or delete your advertising ID, or opt out of personalized ads, at any time in your phone's Settings › Google › Ads.</p>
+<p>The bookkeeping data you enter (transactions, accounts, assets, etc.) is never given to advertisers or Google AdMob, and ads cannot read it.</p>
+<h2>Membership subscription</h2>
+<p>This app offers a paid membership subscription (currently Android only). Payment, renewal and refunds are all handled by Google Play, and the developer never receives your credit card or payment details. Your subscription status is verified through a third-party service, RevenueCat: RevenueCat receives a randomly generated user ID that the app creates and that cannot identify you, together with your Google Play purchase records (plan, purchase time and expiry time), which it uses to determine whether you are a member. It never receives any of your bookkeeping or financial data. Like any network connection, the RevenueCat SDK may also receive technical information such as your device model, OS version, app version and IP address. RevenueCat handles this data under its own privacy policy: <a href="https://www.revenuecat.com/privacy">https://www.revenuecat.com/privacy</a> .</p>
+<h2>Biometrics</h2>
+<p>If you enable &quot;Biometric Lock,&quot; fingerprint or face recognition is handled entirely by your phone's operating system. The app only receives a &quot;success&quot; or &quot;failure&quot; result and never accesses, obtains, or stores any of your fingerprint or face data.</p>
+<h2>Notifications</h2>
+<p>If you turn on &quot;Budget Alerts,&quot; &quot;Due-Date Reminders,&quot; or &quot;Daily Transaction Reminder&quot; in Settings, the app asks your phone for notification permission the first time you do. You may decline, and the rest of the app keeps working. These are local notifications: the app works out the timing and wording on your phone and hands them to the operating system to schedule, with no server involved and none of your data leaving your phone. A notification may contain a category name, an item name, and an amount (no amount is included while &quot;Hide amounts&quot; is on), and may appear on your lock screen. You can switch each reminder off in the app at any time, or turn off the app's notifications in your phone's system settings.</p>
+<h2>Reading payment notifications (Log from notifications)</h2>
+<p>This is an optional membership feature, available only on Android and off by default. It starts only after you turn on &quot;Log from notifications&quot; in Settings, read the explanation and tap &quot;Agree and open settings&quot;, and then allow notification access for this app in your phone's system settings. If you don't turn it on, no notifications are read at all.</p>
+<p>Once it is on, the app reads notifications from payment apps on your phone (judged by each app's package name, for example LINE Pay, JKOPAY, bank apps, Google Wallet, Samsung Wallet and the e-invoice app) to pick out the amount, merchant and payment method from the title and text. In LINE, only notifications whose sender name is LINE Pay, LINE Wallet, LINE Bank, or an official account whose name ends in bank, trust, post office or similar are read, never chats with friends or groups. Notifications from other apps, and notifications that don't look like payments, are skipped and not stored.</p>
+<p>For notifications that look like payments, the original text is kept temporarily in this app's internal storage on your phone (excluded from Android system backups) and turned into &quot;To review&quot; items (amount, merchant, source app and time) for you to confirm. Once you confirm or ignore an item, the original text is deleted; items you haven't handled stay until you confirm or ignore them or turn the feature off. To avoid listing the same notification twice, the app also keeps the source app and time of handled notifications (not their content). When you log an item, the app remembers &quot;this merchant → the category you chose&quot; and fills it in next time. Items to review and remembered merchant categories stay only on your phone and are not included in the app's exported backup file or cloud backup, but like the app's other data they may be included in Android's system backup to your own Google account (see &quot;Where your data is stored&quot;).</p>
+<p>This notification content is processed only on your phone and is never sent to the developer, advertisers or any server. You can turn the feature off in Settings at any time (this also clears the items to review and any stored notification text), or revoke notification access for this app in your phone's system settings. When your membership expires, the app stops reading new notifications (taking effect the next time a payment notification arrives or you open the app).</p>
+<h2>Data export</h2>
+<p>You can manually export a backup file from the Settings screen with &quot;Export backup file&quot;. Where that file goes afterward (e.g. cloud storage, emailing it to yourself, sending it to someone else) is entirely up to you, via your system's share sheet. The developer never receives this file. Members can also export their transaction records as a CSV file with &quot;Export CSV&quot;. Likewise, you decide where it goes through the share sheet, and the developer never receives it.</p>
+<h2>Automatic backups</h2>
+<p>When you open the app, it automatically saves a backup of your data every 7 days, and it also saves a copy of your current data before you restore a backup with &quot;Restore&quot;. When you tap &quot;Back up now&quot;, a manual backup is also saved on your phone (up to 2 are kept). These automatic backup files stay in the app's private storage inside your phone. They are never sent to the developer or any server, and they are not encrypted: they contain your records (which may include amounts, account names and so on). Other apps normally cannot read them, but they could be seen if the phone is rooted or the whole device is backed up. Automatic backup files you share with the &quot;Export &amp; share&quot; button on the &quot;Restore&quot; screen, and files you export manually, are kept and sent wherever you choose, so please keep them safe. Whether &quot;Reset App&quot; also deletes these automatic backups is up to you, using the checkbox in its confirmation window.</p>
+<h2 id="data-deletion">Data deletion</h2>
+<p>Deleting this app, or using &quot;Reset App&quot; in Settings, erases all data stored on your phone (automatic backup files are removed when the app is deleted; when you use &quot;Reset App&quot;, the confirmation window has an &quot;Also delete automatic backups&quot; checkbox that is unchecked by default — if you leave it unchecked the automatic backups are kept so you can get your data back, and if you check it the weekly backups and pre-restore backups are deleted too). Any system backup that already exists in your Google account or iCloud is kept according to that system's own rules, and you can manage or delete it yourself in your phone or account settings.</p>
+<p>Data related to ads and the membership subscription is not stored on your phone, so deleting the app or using &quot;Reset App&quot; does not remove it. To request deletion:</p>
+<ul>
+<li>Google AdMob: delete your advertising ID in your phone's &quot;Settings › Google › Ads&quot; (after that, ads can no longer recognize your phone by the old ID). You can also manage or request deletion of data Google holds on the &quot;Data &amp; privacy&quot; page of your Google account. Google handles this under its privacy policy: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a> .</li>
+<li>RevenueCat: email <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a> with the order number from your Google Play receipt (it starts with &quot;GPA.&quot;), and the developer will delete the matching user ID and purchase records in RevenueCat. If your subscription is still active afterwards, tap &quot;Restore purchases&quot; in the app to confirm your membership again. Purchase records kept by Google Play itself are retained by Google under its own policies; please contact Google Play about those.</li>
+</ul>
+<h2>Children</h2>
+<p>This app is not designed for children under 13, and it does not knowingly collect data from children.</p>
+<h2>Changes to this policy</h2>
+<p>If this policy is updated, the new version will be published together with an app update and the web version (<a href="https://pilebyte.github.io/budget/privacy/en/">https://pilebyte.github.io/budget/privacy/en/</a>) will be updated at the same time, with the last-updated date shown at the bottom of this document.</p>
+<h2>Contact</h2>
+<p>If you have any questions, feel free to email <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>.</p>
+
+      </div>
+      <p class="updated"><span lang="zh-Hant">最後更新：2026-12-11</span><span lang="en">Last updated: 2026-12-11</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 隱私權政策：旅人遊戲 ===== -->
+<section class="view" id="v-privacy-wanderer">
+  <div class="wrap policy">
+    <p class="label">Privacy</p>
+    <h1 class="h-page"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy Policy</span></h1>
+    <nav class="pv-tabs" aria-label="App">
+      <a href="#privacy-budget"><span lang="zh-Hant">記個帳</span><span lang="en">記個帳 (Jigezhang)</span></a>
+      <a href="#privacy-wanderer" aria-current="page"><span lang="zh-Hant">旅人遊戲</span><span lang="en">Wanderer</span></a>
+    </nav>
+    <div class="card">
+      <div class="doc" lang="zh-Hant">
+        <p>本頁說明「旅人遊戲」（暫定名稱）如何處理你的資料，開發者是 Pilebyte Studio。</p>
+        <h2>目前狀態</h2>
+        <p>這款遊戲還在開發中，尚未在任何商店上架，一般人還無法下載，所以目前沒有處理任何玩家的資料。</p>
+        <h2>上架之前</h2>
+        <p>上架前會在這一頁公布正式的隱私權政策，寫清楚遊戲存了什麼資料、存在哪裡、會不會連到外部服務，以及你可以怎麼刪除。</p>
+        <h2>聯絡方式</h2>
+        <p>有任何問題，歡迎寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>。</p>
+      </div>
+      <div class="doc" lang="en">
+        <p>This page explains how "Wanderer" (working title) handles your data. The developer is Pilebyte Studio.</p>
+        <h2>Current status</h2>
+        <p>The game is still in development and isn't available in any store, so it doesn't process any player data yet.</p>
+        <h2>Before release</h2>
+        <p>Before launch, the full privacy policy will be published on this page, covering what data the game stores, where it's kept, whether it connects to outside services, and how you can delete it.</p>
+        <h2>Contact</h2>
+        <p>Questions are welcome at <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>.</p>
+      </div>
+      <p class="updated"><span lang="zh-Hant">最後更新：2026-12-14</span><span lang="en">Last updated 2026-12-14</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-about">
+  <div class="wrap policy">
+    <p class="label">About</p>
+    <h1 class="h-page"><span lang="zh-Hant">關於 Pilebyte</span><span lang="en">About Pilebyte</span></h1>
+    <div class="card">
+      <div class="doc" lang="zh-Hant">
+        <h2>為什麼有這間工作室</h2>
+        <p>Pilebyte 是一個人的 App 工作室。起點很單純：把自己每天在用的 App，做成心裡理想的樣子。</p>
+        <p>做好之後也不只自己用。如果你剛好跟我有一樣的審美和喜好，這些 App 也是做給你的。</p>
+        <h2>名字的由來</h2>
+        <p>Pile 是基樁，byte 是方塊。蓋房子要先打樁，把地基打穩，才一層一層往上蓋。做 App 也一樣：先把底層做紮實，再一塊一塊親手蓋出來。</p>
+        <p>所以這裡的視覺都是方塊：落地的方塊、往下扎的樁，還有一塊正在落下的方塊，表示還在繼續蓋。</p>
+        <h2>怎麼做</h2>
+        <ul>
+          <li>先把基本功能做穩，再慢慢加東西。</li>
+          <li>以記個帳為例：不用註冊帳號，記的帳只存在你的手機上。</li>
+          <li>每次更新寫清楚改了什麼，放在最新消息。</li>
+        </ul>
+        <h2>現在在蓋的</h2>
+        <ul>
+          <li><a href="#apps">記個帳</a>：記帳 App，已經上架。</li>
+          <li><a href="#apps-wanderer">旅人遊戲</a>（暫定名稱）：小島遊戲，開發中。</li>
+        </ul>
+        <h2>聯絡</h2>
+        <p>想法、問題或建議，都歡迎寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>。</p>
+      </div>
+      <div class="doc" lang="en">
+        <h2>Why this studio exists</h2>
+        <p>Pilebyte is a one-person app studio. It started simply: take the apps I use every day and build them the way I wish they were.</p>
+        <p>They're not only for me. If you happen to share the same taste and habits, these apps are made for you too.</p>
+        <h2>Where the name comes from</h2>
+        <p>A pile is a foundation post; a byte is a block. A building starts with driving piles so the ground is solid, then goes up floor by floor. Apps work the same way: get the foundations right, then build them by hand, one block at a time.</p>
+        <p>That's why everything here is made of blocks: blocks on the ground, a pile reaching down, and one block still falling, because the building isn't finished.</p>
+        <h2>How the work is done</h2>
+        <ul>
+          <li>Make the basics solid first, then add features slowly.</li>
+          <li>Take 記個帳 as an example: there's no account to sign up for, and your records stay on your phone.</li>
+          <li>Every update gets a plain note about what changed, posted under News.</li>
+        </ul>
+        <h2>What's being built</h2>
+        <ul>
+          <li><a href="#apps">記個帳</a>: a budgeting app, available now.</li>
+          <li><a href="#apps-wanderer">Wanderer</a> (working title): an island game, in development.</li>
+        </ul>
+        <h2>Contact</h2>
+        <p>Ideas, questions and suggestions are welcome at <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-support">
+  <div class="wrap policy">
+    <p class="label">Support</p>
+    <h1 class="h-page"><span lang="zh-Hant">支援與常見問題</span><span lang="en">Support &amp; FAQ</span></h1>
+    <div class="card contact-card">
+      <h2 class="h-sub"><span lang="zh-Hant">聯絡開發者</span><span lang="en">Contact the developer</span></h2>
+      <p><span lang="zh-Hant">有問題、遇到錯誤或有建議，都可以寄信到：</span><span lang="en">For questions, bugs or suggestions, email:</span></p>
+      <p class="mail"><b><a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a></b></p>
+      <p class="note"><span lang="zh-Hant">信裡寫上 App 名稱、手機型號和 App 版本，會比較快找到問題。</span><span lang="en">Mentioning the app name, your phone model and the app version helps find the problem faster.</span></p>
+    </div>
+    <div class="sec-head"><h2><span lang="zh-Hant">記個帳常見問題</span><span lang="en">記個帳 FAQ</span></h2></div>
+    <div class="faq">
+        <details><summary><span lang="zh-Hant">我記的帳會被上傳嗎？</span><span lang="en">Are my records uploaded anywhere?</span></summary><p><span lang="zh-Hant">不會。記的帳、帳戶、資產等資料全部只存在你的手機上，開發者沒有伺服器，也拿不到這些資料。查報價和匯率時，只會送出公開的幣種代號或固定網址，不含金額。</span><span lang="en">No. Your entries, accounts and assets stay on your phone only. The developer has no server and can't see this data. Price and exchange-rate lookups send only public coin names or fixed addresses, never amounts.</span></p></details>
+        <details><summary><span lang="zh-Hant">要註冊帳號嗎？</span><span lang="en">Do I need an account?</span></summary><p><span lang="zh-Hant">不用。只有想用雲端備份時，才需要登入你自己的 Google 帳戶，目前只有 Android 版提供。</span><span lang="en">No. You only sign in to your own Google account if you want cloud backup, which is Android-only for now.</span></p></details>
+        <details><summary><span lang="zh-Hant">換手機時資料怎麼帶過去？</span><span lang="en">How do I move my data to a new phone?</span></summary><p><span lang="zh-Hant">Android 版可以在設定頁按「登入 Google，開啟雲端備份」，備份會存在你自己的 Google 雲端硬碟，到新手機登入同一個帳戶就能還原。手機系統的備份（Google 帳戶或 iCloud）也可能自動還原，但不保證一定成功，所以建議也定期用「匯出備份檔」自己留一份。</span><span lang="en">On Android, tap “Sign in to Google to turn on cloud backup” in Settings. Backups go to your own Google Drive, and you can restore them on the new phone with the same account. Your phone's system backup (Google account or iCloud) may also restore the app, but that isn't guaranteed, so it's worth exporting a backup file regularly too.</span></p></details>
+        <details><summary><span lang="zh-Hant">怎麼取消訂閱或申請退款？</span><span lang="en">How do I cancel my membership or get a refund?</span></summary><p><span lang="zh-Hant">會員的付款、續訂與退款都由 Google Play 處理，請在 Google Play 管理訂閱或申請退款。開發者拿不到你的信用卡或付款資料。</span><span lang="en">Payment, renewal and refunds are all handled by Google Play, so manage or cancel the subscription there. The developer never receives your card or payment details.</span></p></details>
+        <details><summary><span lang="zh-Hant">重裝或換手機後，會員不見了？</span><span lang="en">My membership disappeared after reinstalling or switching phones.</span></summary><p><span lang="zh-Hant">在 App 裡按「恢復購買」，會重新向 Google Play 確認你的訂閱。</span><span lang="en">Tap “Restore purchases” in the app. It checks your subscription with Google Play again.</span></p></details>
+        <details><summary><span lang="zh-Hant">為什麼會有廣告？</span><span lang="en">Why are there ads?</span></summary><p><span lang="zh-Hant">目前只有 Android 版有廣告，由 Google AdMob 提供，有全螢幕和橫幅兩種，會員不會看到。從桌面小工具快速記帳、點通知進入，或在解鎖畫面時都不會出現。廣告讀不到你記的帳。</span><span lang="en">Only the Android version shows ads, served by Google AdMob as full-screen and banner ads, and members don't see them. They never appear when you log an entry from a widget, open the app from a notification, or are on the unlock screen. Ads can't read your records.</span></p></details>
+        <details><summary><span lang="zh-Hant">「通知自動記帳」會讀我的聊天嗎？</span><span lang="en">Does notification auto-record read my chats?</span></summary><p><span lang="zh-Hant">不會。這是會員的選用功能，只有 Android 版，預設關閉。打開後只讀付款類 App 的通知；LINE 只讀 LINE Pay、LINE 錢包、LINE Bank 和銀行等官方帳號，不讀朋友或群組的聊天。通知內容只在你的手機上處理。</span><span lang="en">No. It's an optional members feature on Android, off by default. Once on, it reads notifications from payment apps only. For LINE, it reads only official accounts such as LINE Pay, LINE Wallet, LINE Bank and banks, never chats with friends or groups. Everything is processed on your phone.</span></p></details>
+        <details><summary><span lang="zh-Hant">怎麼刪除我的資料？</span><span lang="en">How do I delete my data?</span></summary><p><span lang="zh-Hant">刪除 App，或在設定頁執行「重置APP」，就會清掉手機上的資料（重置時可以勾選是否一併刪除自動備份）。雲端備份可以在設定頁按「刪除所有雲端備份」。會員的訂閱紀錄要刪除，請寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>，附上 Google Play 收據上 GPA. 開頭的訂單編號。完整說明在<a href="#privacy-budget">隱私權政策</a>。</span><span lang="en">Uninstall the app, or use “Reset app” in Settings, to clear the data on your phone (when resetting you can choose whether to delete the automatic backups too). Cloud backups can be removed with “Delete all cloud backups” in Settings. To delete membership records, email <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a> with the order number starting with GPA. from your Google Play receipt. Details are in the <a href="#privacy-budget">privacy policy</a>.</span></p></details>
+    </div>
+    <p class="note" style="margin-top:var(--s5)"><span lang="zh-Hant">相關文件：<a href="#privacy-budget">記個帳隱私權政策</a>、<a href="#terms-budget">記個帳服務條款</a></span><span lang="en">Related: <a href="#privacy-budget">記個帳 privacy policy</a>, <a href="#terms-budget">記個帳 terms of service</a></span></p>
+  </div>
+</section>
+
+<section class="view" id="v-terms-budget">
+  <div class="wrap policy">
+    <p class="label">Terms</p>
+    <h1 class="h-page"><span lang="zh-Hant">記個帳服務條款</span><span lang="en">記個帳 Terms of Service</span></h1>
+    <div class="card">
+      <div class="doc" lang="zh-Hant">
+        <p>這份條款說明你使用「記個帳」App 時的規則，開發者是 Pilebyte Studio。使用這個 App，就表示你同意這份條款。</p>
+        <p>生效日期：2026-12-15</p>
+        <h2>1. 服務內容</h2>
+        <p>記個帳是一款記帳工具，可以記錄收支、帳戶、股票、加密貨幣與貸款等資料。使用不需要註冊帳號，開發者也沒有帳號系統或伺服器。</p>
+        <h2>2. 你的資料與備份</h2>
+        <ul>
+          <li>你記的資料只存在你的手機上，開發者拿不到，也無法替你找回或還原。</li>
+          <li>刪除 App 或執行「重置APP」會清除手機上的資料。請自己定期用「匯出備份檔」或雲端備份保存資料。</li>
+          <li>手機系統的備份（Google 帳戶或 iCloud）由系統處理，不保證一定能還原。</li>
+        </ul>
+        <h2>3. 報價與匯率</h2>
+        <p>股票、加密貨幣價格與匯率來自 CoinGecko、臺灣證券交易所、證券櫃檯買賣中心與公開匯率資料。這些數字只供參考，可能延遲或有誤，不是投資建議。</p>
+        <h2>4. 會員訂閱</h2>
+        <ul>
+          <li>會員是付費訂閱，目前只有 Android 版提供。</li>
+          <li>付款、續訂與退款都由 Google Play 處理，依 Google Play 的規定辦理。要取消或退款，請在 Google Play 操作。</li>
+          <li>訂閱狀態透過 RevenueCat 確認。重裝或換手機後，可以在 App 按「恢復購買」重新確認。</li>
+          <li>會員到期後，會員功能（例如通知自動記帳）會停止。</li>
+          <li>第一次訂閱可以免費試用 7 天，試用結束後會照你選的方案扣款，試用期間在 Google Play 取消就不會收費。實際內容以訂閱時 Google Play 顯示的為準。</li>
+          <li>會員不會看到廣告。</li>
+          <li>會員價格是每月 NT$60，或每年 NT$490，實際價格以 Google Play 顯示的為準。</li>
+        </ul>
+        <h2>5. 廣告</h2>
+        <p>Android 版會透過 Google AdMob 顯示廣告，會員不會看到。廣告讀不到你記的帳。</p>
+        <h2>6. 使用年齡</h2>
+        <p>這個 App 不是為 13 歲以下兒童設計。未滿 18 歲的人，需要法定代理人（例如父母）同意，才能使用這個 App 和訂閱會員。</p>
+        <h2>7. 責任限制</h2>
+        <p>在法律允許的範圍內，開發者對你使用這個 App 所負的賠償責任，以你在事件發生前 12 個月內實際支付的會員費用為上限。</p>
+        <p>你記的帳、帳戶、股票、加密貨幣和貸款等資料只存在你的手機上，不會上傳到開發者的伺服器，開發者也沒有副本（詳見<a href="#privacy-budget">隱私權政策</a>）。這些資料因為刪除 App、重置、換手機或手機故障而遺失時，開發者無法替你找回，也不負賠償責任，請自己定期備份。</p>
+        <h2>8. 準據法與管轄法院</h2>
+        <p>這份條款以中華民國法律為準據法。因這份條款發生爭議時，以臺灣臺北地方法院為第一審管轄法院。</p>
+        <h2>9. 條款變更</h2>
+        <p>條款更新時，會隨 App 更新一併發布，並同步更新這個網頁。</p>
+        <h2>10. 聯絡方式</h2>
+        <p>有任何問題，歡迎寄信到 <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>。</p>
+      </div>
+      <div class="doc" lang="en">
+        <p>These terms set out the rules for using the 記個帳 app. The developer is Pilebyte Studio. By using the app, you agree to these terms.</p>
+        <p>Effective date: 2026-12-15</p>
+        <h2>1. The service</h2>
+        <p>記個帳 is a budgeting tool for recording income, spending, accounts, stocks, crypto and loans. It needs no account, and the developer runs no account system or server.</p>
+        <h2>2. Your data and backups</h2>
+        <ul>
+          <li>Your data stays on your phone. The developer can't see it and can't recover or restore it for you.</li>
+          <li>Uninstalling the app or using “Reset app” clears the data on your phone. Please keep your own backups with “Export backup file” or cloud backup.</li>
+          <li>Phone system backups (Google account or iCloud) are handled by the system and may not always restore.</li>
+        </ul>
+        <h2>3. Prices and exchange rates</h2>
+        <p>Stock and crypto prices and exchange rates come from CoinGecko, the Taiwan Stock Exchange, the Taipei Exchange and public exchange-rate data. They are for reference only, may be delayed or wrong, and are not investment advice.</p>
+        <h2>4. Membership</h2>
+        <ul>
+          <li>Membership is a paid subscription, currently Android-only.</li>
+          <li>Payment, renewal and refunds are handled by Google Play under its rules. Cancel or request a refund in Google Play.</li>
+          <li>Membership status is checked through RevenueCat. After reinstalling or switching phones, tap “Restore purchases” in the app.</li>
+          <li>When a membership ends, members features (such as notification auto-record) stop.</li>
+          <li>Your first subscription includes a 7-day free trial. After the trial, the plan you chose is charged; cancel in Google Play during the trial and you won't be charged. What Google Play shows when you subscribe is what applies.</li>
+          <li>Members don't see ads.</li>
+          <li>Membership costs NT$60 a month or NT$490 a year. The actual price is whatever Google Play shows.</li>
+        </ul>
+        <h2>5. Ads</h2>
+        <p>The Android version shows ads through Google AdMob, except to members. Ads can't read your records.</p>
+        <h2>6. Age</h2>
+        <p>The app isn't designed for children under 13. Anyone under 18 needs the consent of a legal guardian (such as a parent) to use the app and subscribe to membership.</p>
+        <h2>7. Liability</h2>
+        <p>To the extent the law allows, the developer's liability for your use of the app is limited to the membership fees you actually paid in the 12 months before the event.</p>
+        <p>Your entries, accounts, stocks, crypto, loans and similar records stay on your phone only. They are not uploaded to any developer server, and the developer keeps no copy (see the <a href="#privacy-budget">privacy policy</a>). If this data is lost because the app is deleted or reset, you switch phones, or the phone fails, the developer can't recover it and isn't liable for the loss, so please back up regularly.</p>
+        <h2>8. Governing law and court</h2>
+        <p>These terms are governed by the laws of the Republic of China (Taiwan). The Taiwan Taipei District Court is the court of first instance for any dispute arising from these terms.</p>
+        <h2>9. Changes</h2>
+        <p>Updated terms are released with an app update, and this page is updated at the same time.</p>
+        <h2>10. Contact</h2>
+        <p>Questions are welcome at <a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a>.</p>
+      </div>
+      <p class="updated"><span lang="zh-Hant">最後更新：2026-12-15</span><span lang="en">Last updated 2026-12-15</span></p>
+    </div>
+  </div>
 </section>
 </main>
-<footer class="page-footer">
-<p>聯絡信箱 / Contact：<a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a></p>
+
+<footer class="bottom">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img class="mark lt" src="assets/logo/pilebyte-mark.svg" alt="" width="28" height="44">
+        <img class="mark dk" src="assets/logo/pilebyte-mark-reverse.svg" alt="" width="28" height="44">
+        <p class="contact" style="margin-top:var(--s3)"><span lang="zh-Hant">聯絡信箱</span><span lang="en">Contact</span>
+          <b><a href="mailto:pilebyte.studio@gmail.com">pilebyte.studio@gmail.com</a></b></p>
+      </div>
+      <nav aria-label="頁尾">
+        <a href="#about"><span lang="zh-Hant">關於</span><span lang="en">About</span></a>
+        <a href="#support"><span lang="zh-Hant">支援與常見問題</span><span lang="en">Support &amp; FAQ</span></a>
+        <a href="#apps"><span lang="zh-Hant">App 介紹</span><span lang="en">Apps</span></a>
+        <a href="#news"><span lang="zh-Hant">最新消息</span><span lang="en">News</span></a>
+        <a href="#privacy-budget"><span lang="zh-Hant">記個帳隱私權政策</span><span lang="en">記個帳 privacy policy</span></a>
+        <a href="#privacy-wanderer"><span lang="zh-Hant">旅人遊戲隱私權政策</span><span lang="en">Wanderer privacy policy</span></a>
+        <a href="#terms-budget"><span lang="zh-Hant">記個帳服務條款</span><span lang="en">記個帳 terms of service</span></a>
+      </nav>
+    </div>
+    <small>© 2026 Pilebyte Studio</small>
+  </div>
 </footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+/* ---- 最新消息：新增一則就在最上面加一筆 ---- */
+const NEWS=[
+ {d:'2026-12-14',zh:['記個帳 1.0.11','自動記帳的開關修好了。定期記帳可以編輯了，桌面小工具在清單裡也會顯示實際樣子。'],en:['記個帳 1.0.11','The auto-record switch is fixed. Recurring entries can be edited, and home-screen widgets show a real preview in the widget list.']},
+ {d:'2026-12-11',zh:['記個帳隱私權政策更新','加入「讀取付款通知」一節，說明會員的通知自動記帳功能怎麼處理通知內容。'],en:['記個帳 privacy policy updated','Added a section on reading payment notifications, explaining how the members-only auto-record feature handles notification content.']},
+ {d:'2026-12-11',zh:['旅人遊戲：角色改成方塊拼的','島上的角色重新做成方塊造型，臉、鬍子、帽子都做出立體感。還在調整中。'],en:['Wanderer: blockier characters','The island\'s characters were rebuilt out of blocks, with raised faces, beards and hats. Still being tuned.']}
+];
+const T={zh:'草稿',en:'Draft'};
+const item=n=>`<li><time datetime="${n.d}">${n.d}</time><div>
+ <h3><span lang="zh-Hant">${n.zh[0]}</span><span lang="en">${n.en[0]}</span>${n.draft?` <span class="tag draft"><span lang="zh-Hant">${T.zh}</span><span lang="en">${T.en}</span></span>`:''}</h3>
+ <p><span lang="zh-Hant">${n.zh[1]}</span><span lang="en">${n.en[1]}</span></p></div></li>`;
+for(const ul of document.querySelectorAll('[data-news]')){const k=ul.dataset.news;ul.innerHTML=(k==='all'?NEWS:NEWS.slice(0,+k)).map(item).join('')}
+
+/* ---- 像素圖示：每格 4px（方塊 3.5px，留 0.5 縫），48×48 的圖示是 12×12 格；墨色為主，最多一格橘色 ---- */
+/* '#' = 墨色格，'o' = 唯一一格橘色（略旋轉），'~' = 會動的浪 */
+const ICONS={
+ ledger:['.##########.','.#........#.','.#.######.#.','.#........#.','.#.####...#.','.#........#.','.#.######.#.','.#........#.','.#......o.#.','.#........#.','.#.##.##.##.','............'],
+ growth:['..........o.','............','.........##.','.........##.','......##.##.','......##.##.','...##.##.##.','...##.##.##.','##.##.##.##.','##.##.##.##.','............','############'],
+ split:['...######...','..#......#..','.#..####..#.','.#..#.....#.','.#..####..#.','.#.....#..#.','.#..####..#.','..#......#..','...######...','............','.####..####.','.####..o###.'],
+ bell:['.....##...o.','....####....','...######...','..########..','..########..','..########..','..########..','.##########.','############','............','.....##.....','............'],
+ backup:['............','....####....','...#....#...','.###....###.','#....o.....#','#...###....#','#..#.#.#...#','#....#.....#','#....#.....#','.##########.','............','............'],
+ lock:['............','....####....','...#....#...','...#....#...','...#....#...','..########..','..########..','..###..###..','..###o.###..','..####.###..','..########..','..########..'],
+ widget:['.##########.','.#........#.','.#.##..##.#.','.#.##..#o.#.','.#........#.','.#.##..##.#.','.#.##..##.#.','.#........#.','.#........#.','.#...##...#.','.#........#.','.##########.'],
+ notify:['############','#..........#','#.######...#','#..........#','#.####...o.#','#..........#','############','....##......','....#.......','............','..########..','..########..'],
+ island:['............','........o...','............','.....#......','....###.....','...#####....','.....#......','..########..','.##########.','############','............','.~~..~~..~~.']
+};
+const icon=k=>{let out='';ICONS[k].forEach((row,r)=>[...row].forEach((ch,c)=>{
+  if(ch==='.')return;
+  const x=c*4+.25,y=r*4+.25,i=r+c;
+  if(ch==='o')out+=`<g transform="rotate(7 ${c*4+2} ${r*4+2})"><rect class="p" x="${x}" y="${y}" width="3.5" height="3.5" rx=".3" style="--i:${i+4}"/></g>`;
+  else out+=`<rect class="i${ch==='~'?' wave':''}" x="${x}" y="${y}" width="3.5" height="3.5" rx=".3" style="--i:${i}"/>`;
+}));return out};
+for(const s of document.querySelectorAll('svg[data-icon]'))s.innerHTML=icon(s.dataset.icon);
+
+/* ---- 記個帳功能（依目前的隱私權政策與更新紀錄整理） ---- */
+const FEATS=[
+ ['ledger','記帳與帳戶','每一筆收支、銀行帳戶和貸款都記在同一個地方。','Spending and accounts','Every expense, bank account and loan, kept in one place.'],
+ ['growth','股票與加密貨幣','台股上市上櫃收盤價、加密貨幣即時報價，資產一起算。','Stocks and crypto','Taiwan stock closing prices and live crypto quotes, counted with the rest of your assets.'],
+ ['split','分帳與匯率換算','出去玩一起付的錢，用外幣也能換算清楚。','Splitting and exchange rates','Split shared costs, even in foreign currencies.'],
+ ['bell','提醒','預算、扣款和每日記帳提醒，都在手機本機排程。','Reminders','Budget, payment and daily reminders, scheduled on your phone.'],
+ ['backup','備份','每週自動備份、匯出備份檔，也能免費備份到你自己的 Google 雲端硬碟。','Backups','Weekly automatic backups, export files, and free backup to your own Google Drive.'],
+ ['lock','生物辨識鎖與隱藏金額','用指紋或臉部解鎖，旁邊有人時把金額藏起來。','Biometric lock and hidden amounts','Unlock with fingerprint or face, and hide amounts when people are around.'],
+ ['widget','桌面小工具','不用打開 App，從桌面就能快速記一筆。','Home-screen widgets','Add an entry straight from your home screen.'],
+ ['notify','通知自動記帳（會員）','付款後讀取付款 App 的通知，整理成待確認的一筆。預設關閉，只在 Android。','Auto-record from notifications (members)','Reads payment-app notifications and lines up an entry for you to confirm. Off by default, Android only.']
+];
+document.getElementById('feats-budget').innerHTML=FEATS.map(([k,zt,zd,et,ed])=>`<div class="card feat"><svg class="px anim" viewBox="0 0 48 48" aria-hidden="true">${icon(k)}</svg><div><h3><span lang="zh-Hant">${zt}</span><span lang="en">${et}</span></h3><p><span lang="zh-Hant">${zd}</span><span lang="en">${ed}</span></p></div></div>`).join('');
+
+const ease=t=>1-Math.pow(1-t,3);
+const back=t=>{const c=1.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const clamp=t=>t<0?0:t>1?1:t;
+
+/* ---- 區塊標題前的三格記號、主要按鈕的像素箭頭 ---- */
+for(const h of document.querySelectorAll('.sec-head h2'))h.insertAdjacentHTML('afterbegin','<svg class="pxmark" viewBox="0 0 22 8" aria-hidden="true"><rect x="0" y="0" width="6" height="6" rx=".6"/><rect x="8" y="0" width="6" height="6" rx=".6"/><rect class="p" x="16" y="-1" width="6" height="6" rx=".6" transform="rotate(8 19 2)"/></svg>');
+for(const b of document.querySelectorAll('.btn.primary'))b.insertAdjacentHTML('beforeend','<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><rect x="0" y="4" width="8" height="2"/><rect x="8" y="2" width="2" height="2"/><rect x="8" y="6" width="2" height="2"/><rect x="10" y="4" width="2" height="2"/></svg>');
+
+/* ---- 捲動驅動：區塊從下方進入畫面時浮現，圖示一格一格長出；捲回去就收回 ---- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const RV='.sec-head,.apps>.card,.wrap>.card,.news li,.app-hero,.facts>.card,.feats>.card,.app-block .lead,.game-stage,.app-block>.acts,.policy .callout,.policy .card,.pv-tabs,.faq>details';
+let rvs=[],icons=[];
+function collect(){
+ const v=document.querySelector('section.view.on');
+ rvs=[...v.querySelectorAll(RV),...document.querySelectorAll('footer .cols>*')].map(el=>({el,last:-1}));
+ icons=[...v.querySelectorAll('svg.px.anim')].map(svg=>{
+   const cells=[...svg.querySelectorAll('rect')].map(r=>({r,i:+r.style.getPropertyValue('--i')||0}));
+   return {svg,cells,max:Math.max(...cells.map(c=>c.i)),last:-1};
+ });
+}
+function frame(){
+ const vh=innerHeight,on=document.documentElement.classList.contains('sc');
+ // 區塊浮現：元素頂端從畫面底部往上走 30% 的這段距離內，從透明變清楚
+ for(const q of rvs){
+   const top=q.el.getBoundingClientRect().top;
+   const t=on?clamp((vh-top)/(vh*.3)):1;
+   if(Math.abs(t-q.last)<.002)continue;q.last=t;
+   if(t>=1){q.el.style.opacity='';q.el.style.transform=''}
+   else{q.el.style.opacity=t.toFixed(3);q.el.style.transform=`translateY(${((1-ease(t))*28).toFixed(1)}px)`}
+ }
+ // 圖示一格一格長出：圖示從畫面底部往上走 45% 的距離內長完
+ for(const q of icons){
+   const top=q.svg.getBoundingClientRect().top;
+   const t=on?clamp((vh-top)/(vh*.45)):1;
+   if(Math.abs(t-q.last)<.002)continue;q.last=t;
+   const n=t*(q.max+5);
+   for(const c of q.cells){const s=clamp(n-c.i);c.r.style.transform=s>=1?'':`scale(${back(s).toFixed(3)})`}
+ }
+}
+let queued=false;
+const tick=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;frame()})};
+function setMode(){
+ document.documentElement.classList.toggle('sc',!reduce.matches);
+ document.documentElement.style.setProperty('--hh',document.querySelector('header.top').getBoundingClientRect().height+'px');
+ for(const q of rvs)q.last=-1;for(const q of icons)q.last=-1;tick();
+}
+addEventListener('scroll',tick,{passive:true});
+addEventListener('resize',setMode);
+reduce.addEventListener?.('change',setMode);
+
+/* ---- 記個帳隱私權政策的目錄：按了直接捲到那一節，不改網址 ---- */
+for(const doc of document.querySelectorAll('#v-privacy-budget .doc,#v-terms-budget .doc')){
+ const hs=[...doc.querySelectorAll('h2')];if(hs.length<5)continue;
+ const zh=doc.lang!=='en';
+ const nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label',zh?'目錄':'Contents');
+ nav.innerHTML=`<p class="label">${zh?'目錄':'Contents'}</p><ol>${hs.map((h,i)=>`<li><button type="button" data-i="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span>${h.textContent.replace(/^\d+\.\s*/,'')}</button></li>`).join('')}</ol>`;
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=hs[+b.dataset.i];
+   h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})});
+ const first=doc.querySelector('p');first?first.after(nav):doc.prepend(nav);
+}
+document.getElementById('skip').addEventListener('click',e=>{e.preventDefault();document.getElementById('main').focus()});
+
+/* ---- 頁面切換（#home #apps #news #privacy-budget #privacy-wanderer） ---- */
+const VIEWS={home:'home',apps:'apps','apps-wanderer':'apps',news:'news',about:'about',support:'support','terms-budget':'terms-budget','privacy-budget':'privacy-budget','privacy-wanderer':'privacy-wanderer'};
+const NAV={home:'home',apps:'apps',news:'news',about:'about',support:'support','terms-budget':'support','privacy-budget':'privacy','privacy-wanderer':'privacy'};
+function show(){
+ const h=(location.hash||'#home').slice(1);const v=VIEWS[h]||'home';
+ for(const s of document.querySelectorAll('section.view'))s.classList.toggle('on',s.id==='v-'+v);
+ for(const a of document.querySelectorAll('nav.main a'))a.toggleAttribute('aria-current',a.dataset.v===(NAV[h]||NAV[v])),a.getAttribute('aria-current')===''&&a.setAttribute('aria-current','page');
+ if(h==='apps-wanderer'){document.getElementById('apps-wanderer').scrollIntoView()}else{window.scrollTo(0,0)}
+}
+addEventListener('hashchange',show);show();
+addEventListener('hashchange',()=>{collect();setMode()});
+collect();setMode();
+
+/* ---- 語言 ---- */
+const root=document.documentElement;
+function setLang(l){root.dataset.lang=l;root.lang=l==='en'?'en':'zh-Hant';document.title=l==='en'?'Pilebyte Studio':'Pilebyte 工作室';try{localStorage.setItem('pb-lang',l)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('pb-lang')}catch(e){}
+setLang(saved||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en'));
+document.getElementById('langbtn').addEventListener('click',()=>{setLang(root.dataset.lang==='en'?'zh':'en');typeof setMode==='function'&&setMode()});
+}
+</script>
 </body>
 </html>
